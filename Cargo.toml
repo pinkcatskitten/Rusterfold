@@ -1,0 +1,38 @@
+[package]
+name = "rusterfold"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Lock a folder with a password: packs it into one encrypted vault file"
+publish = false
+
+[lib]
+name = "rusterfold"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rusterfold"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+argon2 = { version = "0.5", features = ["zeroize"] }
+chacha20poly1305 = { version = "0.10", features = ["stream"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+rpassword = "7"
+tar = "0.4.45"  # 0.4.45+ contains the fixes for RUSTSEC-2026-0067 and RUSTSEC-2026-0068
+zeroize = "1"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
+[build-dependencies]
+embed-manifest = "1.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+# Arithmetic overflow must never wrap silently in a security tool.
+overflow-checks = true
